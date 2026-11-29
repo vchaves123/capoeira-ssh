@@ -62,6 +62,7 @@ class SessionStorageSerialRoundTripTest {
         s.serialStopBits    = 2;
         s.serialFlowControl = SessionInfo.SerialFlowControl.RTS_CTS;
         s.serialLocalEcho   = true;
+        s.serialImplicitCr  = false; // the default is true, so this proves the false value survives
 
         SessionStorage.save(s);
 
@@ -77,6 +78,25 @@ class SessionStorageSerialRoundTripTest {
         assertEquals(2,        l.serialStopBits);
         assertEquals(SessionInfo.SerialFlowControl.RTS_CTS, l.serialFlowControl);
         assertTrue(l.serialLocalEcho);
+        assertFalse(l.serialImplicitCr);
+    }
+
+    @Test
+    void load_serialSessionSavedBeforeImplicitCrExisted_getsTheNewDefaultOn() throws Exception {
+        // A serial *.session written by build 304-332: has serial settings but no serialImplicitCr.
+        String id = UUID.randomUUID().toString();
+        java.util.Properties p = new java.util.Properties();
+        p.setProperty("name", "old-serial");
+        p.setProperty("connectionType", "SERIAL");
+        p.setProperty("serialPortName", "COM3");
+        try (var out = Files.newOutputStream(sessionsDir.resolve(id + ".session"))) {
+            p.store(out, null);
+        }
+
+        List<SessionInfo> loaded = SessionStorage.loadAll();
+        assertEquals(1, loaded.size());
+        assertTrue(loaded.get(0).serialImplicitCr,
+                "a session saved before the option existed must pick up the default (on)");
     }
 
     @Test

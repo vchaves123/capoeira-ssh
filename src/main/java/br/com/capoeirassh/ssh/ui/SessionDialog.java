@@ -235,6 +235,16 @@ public class SessionDialog {
         chkLocalEcho.setText("Local echo (device doesn't echo typed characters back)");
         chkLocalEcho.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false));
 
+        Label lblImplicitCrFiller = new Label(dlg, SWT.NONE); // col-1 filler
+        lblImplicitCrFiller.setLayoutData(new GridData()); // explicit so the type-switch toggle below can set .exclude
+        Button chkImplicitCr = new Button(dlg, SWT.CHECK);
+        chkImplicitCr.setText("Add CR to every LF (device ends lines with a bare LF)");
+        chkImplicitCr.setToolTipText("Display only — nothing sent changes. Needed for Arduino/ESP32 and most "
+            + "embedded firmware, which print lines ending in just \\n; without it each new line starts "
+            + "where the previous one ended. Harmless for a device that already sends CR+LF.");
+        chkImplicitCr.setSelection(true);
+        chkImplicitCr.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false));
+
         final String LOCKED_ITEM = "🔒  Vault is locked — click to unlock";
         Runnable reloadCredItems = () -> {
             List<CredentialEntry> creds = store.isUnlocked() ? store.getAll() : List.of();
@@ -275,7 +285,7 @@ public class SessionDialog {
         Control[] serialOnlyControls = {
             lblSerialPort, cmpSerialPort, lblBaud, cmbBaud, lblDataBits, cmbDataBits,
             lblParity, cmbParity, lblStopBits, cmbStopBits, lblFlowControl, cmbFlowControl,
-            lblEchoFiller, chkLocalEcho
+            lblEchoFiller, chkLocalEcho, lblImplicitCrFiller, chkImplicitCr
         };
         // The Tunnels row is created further down (it sits after the Configuration button), so it
         // is filled in later; applyTypeVisibility reads it through this holder.
@@ -482,6 +492,7 @@ public class SessionDialog {
                     case RTS_CTS -> 1; case XON_XOFF -> 2; default -> 0;
                 });
                 chkLocalEcho.setSelection(editing.serialLocalEcho);
+                chkImplicitCr.setSelection(editing.serialImplicitCr);
             }
             if (!editing.group.isBlank()) {
                 int idx = cmbGroup.indexOf(editing.group);
@@ -614,6 +625,7 @@ public class SessionDialog {
                     default -> SessionInfo.SerialFlowControl.NONE;
                 };
                 s.serialLocalEcho = chkLocalEcho.getSelection();
+                s.serialImplicitCr = chkImplicitCr.getSelection();
                 // No network/credentials concept for a local serial link — never leave these
                 // populated from a prior SSH edit of the same session.
                 s.host = ""; s.port = 22; s.username = "";

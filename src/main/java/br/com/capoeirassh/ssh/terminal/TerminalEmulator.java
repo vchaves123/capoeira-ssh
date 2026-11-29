@@ -218,6 +218,12 @@ public class TerminalEmulator {
     /** Gates DECCOLM (see SessionInfo.allowColumnMode) — when false the sequence is ignored
      *  outright, so a remote can't resize the window. */
     private boolean allowColumnMode = false;
+    /** When true, LF/VT/FF also return the cursor to column 0 ("implicit CR in every LF", as in
+     *  PuTTY). A PTY-backed remote gets that from the tty line discipline's ONLCR, but a raw
+     *  serial device that prints a bare "\n" (Arduino/ESP32 firmware, most embedded printf) does
+     *  not, so every following line would start where the previous one ended. Display only —
+     *  nothing about what is sent changes. */
+    private boolean implicitCrOnLf = false;
 
     /** Queued terminal responses (DSR, DA, XTWINOPS). Populated inside processBytes;
      *  drained by the caller after the lock is released to avoid I/O under the lock. */
@@ -355,6 +361,7 @@ public class TerminalEmulator {
         return new byte[] { 0x1B, '[', 'M', (byte) (cb + 32), (byte) (col + 33), (byte) (row + 33) };
     }
     public synchronized void setAllowColumnMode(boolean on)          { this.allowColumnMode = on; }
+    public synchronized void setImplicitCrOnLf(boolean on)           { this.implicitCrOnLf = on; }
 
     // -----------------------------------------------------------------------
     // Resize
@@ -682,7 +689,10 @@ public class TerminalEmulator {
             case 0x07 -> {}                                              // BEL
             case 0x08 -> { if (cursorCol > 0) { cursorCol--; wrapPending = false; } }
             case 0x09 -> advanceTab();
-            case 0x0A, 0x0B, 0x0C -> lineFeed();
+            case 0x0A, 0x0B, 0x0C -> {
+                lineFeed();
+                if (implicitCrOnLf) { cursorCol = 0; wrapPending = false; }
+            }
             case 0x0D -> { cursorCol = 0; wrapPending = false; }
             case 0x0E -> useG1 = true;
             case 0x0F -> useG1 = false;

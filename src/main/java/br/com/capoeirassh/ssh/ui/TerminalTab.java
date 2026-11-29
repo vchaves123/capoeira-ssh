@@ -276,6 +276,8 @@ public class TerminalTab {
         );
 
         emulator.setAllowColumnMode(info.allowColumnMode);
+        emulator.setImplicitCrOnLf(info.connectionType == SessionInfo.ConnectionType.SERIAL
+            && info.serialImplicitCr);
         emulator.setAllowClipboardWrite(info.allowClipboardWrite);
         emulator.setColumnModeListener(cols -> display.asyncExec(() -> resizeWindowToColumns(cols)));
 

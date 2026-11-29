@@ -371,6 +371,7 @@ public final class BackupBundle {
         try { s.serialFlowControl = SessionInfo.SerialFlowControl.valueOf(p.getProperty("serialFlowControl", "NONE")); }
         catch (Exception e) { s.serialFlowControl = SessionInfo.SerialFlowControl.NONE; }
         s.serialLocalEcho = Boolean.parseBoolean(p.getProperty("serialLocalEcho", "false"));
+        s.serialImplicitCr = Boolean.parseBoolean(p.getProperty("serialImplicitCr", "true"));
         return s;
     }
 
