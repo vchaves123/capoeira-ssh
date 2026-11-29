@@ -79,6 +79,7 @@ public final class SessionStorage {
         p.setProperty("serialStopBits",    String.valueOf(s.serialStopBits));
         p.setProperty("serialFlowControl", s.serialFlowControl.name());
         p.setProperty("serialLocalEcho",   String.valueOf(s.serialLocalEcho));
+        p.setProperty("serialImplicitCr",  String.valueOf(s.serialImplicitCr));
         writeTunnels(p, s.tunnels);
 
         Path file = dir.resolve(s.fileName());
@@ -256,6 +257,8 @@ public final class SessionStorage {
         try { s.serialFlowControl = SessionInfo.SerialFlowControl.valueOf(p.getProperty("serialFlowControl", "NONE")); }
         catch (IllegalArgumentException e) { s.serialFlowControl = SessionInfo.SerialFlowControl.NONE; }
         s.serialLocalEcho = Boolean.parseBoolean(p.getProperty("serialLocalEcho", "false"));
+        // Absent in sessions saved before this option existed — those get the new default (on).
+        s.serialImplicitCr = Boolean.parseBoolean(p.getProperty("serialImplicitCr", "true"));
         s.tunnels = readTunnels(p);
         return Optional.of(s);
     }

@@ -88,6 +88,10 @@ public class SessionInfo {
     /** Serial devices typically don't echo what's typed the way a remote shell's PTY does —
      *  off by default; the user turns it on for a device that stays silent while typing. */
     public boolean           serialLocalEcho   = false;
+    /** Display-only "implicit CR in every LF": devices that end lines with a bare "\n" (Arduino/
+     *  ESP32 firmware, most embedded printf) would otherwise staircase to the right. On by
+     *  default — a device that already sends CR+LF is unaffected by the extra CR. */
+    public boolean           serialImplicitCr  = true;
 
     /** Deep copy (tags gets its own list, not a shared reference). Used wherever code needs to
      *  stage in-progress edits without touching the original — e.g. SessionDialog mutates a
@@ -130,6 +134,7 @@ public class SessionInfo {
         c.serialStopBits     = serialStopBits;
         c.serialFlowControl  = serialFlowControl;
         c.serialLocalEcho    = serialLocalEcho;
+        c.serialImplicitCr   = serialImplicitCr;
         return c;
     }
 
